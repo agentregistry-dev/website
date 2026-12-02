@@ -18,8 +18,7 @@ outputs:
 # Enable dark mode by default
 params:
   # Hide the visible "Last updated on <date>" footer (imported OSS content
-  # modules ship displayUpdatedDate=true; this overrides it). The git date still
-  # feeds the sitemap <lastmod> for SEO.
+  # modules ship displayUpdatedDate=true; this overrides it).
   displayUpdatedDate: false
 
   # Default social-share image for OpenGraph / Twitter cards (og:image),
@@ -129,13 +128,12 @@ params:
 # Enable emoji in markdown
 enableEmoji: true
 
-# Enable GitInfo — derive each page's .Lastmod from its last git commit (no
-# manually maintained front-matter dates). Feeds the sitemap <lastmod> for SEO.
-# "lastmod" before ":git" keeps an explicit front-matter date ahead of the
-# commit date where a page sets one.
-enableGitInfo: true
+# Page dates come from front matter only, not git. Git dates miss edits to
+# reused snippets, and search engines distrust a site whose <lastmod> dates
+# disagree with its content. A page with no front-matter date gets no
+# <lastmod>, og:modified_time or JSON-LD dateModified.
 frontmatter:
-  lastmod: ["lastmod", ":git", "date", "publishDate"]
+  lastmod: ["lastmod", "date", "publishDate"]
 
 # Menu configuration
 menu:
