@@ -9,9 +9,11 @@ title: agentregistry
 # `llms` emits `/llms.txt` (a site index for AI crawlers) plus per-section
 # variants. agentregistry is pure docs, so every page is in scope.
 outputs:
-  home: [HTML, RSS, llms]
+  home: [HTML, llms]
   page: [HTML, markdown]
-  section: [HTML, RSS, markdown, llms]
+  section: [HTML, markdown, llms]
+  taxonomy: [HTML]
+  term: [HTML]
 
 # Enable dark mode by default
 params:
