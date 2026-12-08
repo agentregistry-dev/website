@@ -153,6 +153,10 @@ export class App extends Component {
     document.removeEventListener('click', this.onDocumentClick);
   }
 
+  componentDidUpdate(prevProps, prevState) {
+    this.syncProofOverlay(prevState);
+  }
+
   onWindowKeydown = (e) => {
     if (e.key === 'Escape') this.close();
   };
@@ -1792,10 +1796,42 @@ export class App extends Component {
   }
 
   /*
+    While the overlay shows, the rest of the dialog is inert: the keyboard
+    cannot reach the controls under it, and the focus moves to the card. When
+    the check ends, the focus goes back to where it was before the check, or
+    else to the question box.
+  */
+  syncProofOverlay(prevState) {
+    const s = this.state;
+    const overlay = this.proofOverlayEl;
+    const dialog = overlay && overlay.parentElement;
+    if (!dialog) return;
+    for (const el of dialog.children) {
+      if (el !== overlay) el.inert = s.proofInteractive;
+    }
+    const shown = s.isOpen && s.proofInteractive;
+    const wasShown = prevState.isOpen && prevState.proofInteractive;
+    if (shown && !wasShown) {
+      const active = document.activeElement;
+      if (active && dialog.contains(active) && !overlay.contains(active)) this.proofReturnFocus = active;
+      overlay.focus();
+    } else if (!shown && wasShown && s.isOpen) {
+      const back = this.proofReturnFocus;
+      this.proofReturnFocus = null;
+      const active = document.activeElement;
+      if (!active || active === document.body || overlay.contains(active)) {
+        if (back && back.isConnected) back.focus();
+        else if (this.inputEl) this.inputEl.focus();
+      }
+    }
+  }
+
+  /*
     Browser proof. The element with data-proof-slot is always in the dialog, so
     Turnstile can render into it before Cloudflare decides whether the visitor
     must click. The overlay shows only while s.proofInteractive is true; the
-    question waits for the check (browser-proof.js).
+    question waits for the check (browser-proof.js). It comes after the
+    feedback modal, with the same z-50, so it shows above that modal.
   */
   renderProofOverlay() {
     const s = this.state;
@@ -1805,7 +1841,10 @@ export class App extends Component {
         aria-modal="true"
         aria-hidden=${s.proofInteractive ? 'false' : 'true'}
         aria-labelledby="chatbot-proof-title"
-        class=${'absolute inset-0 z-30 flex items-center justify-center bg-black/50 transition-opacity duration-150 ' + (s.proofInteractive ? 'opacity-100' : 'opacity-0 pointer-events-none')}
+        ref=${(el) => this.proofOverlayEl = el}
+        tabindex="-1"
+        style="outline: none"
+        class=${'absolute inset-0 z-50 flex items-center justify-center bg-black/50 transition-opacity duration-150 ' + (s.proofInteractive ? 'opacity-100' : 'opacity-0 pointer-events-none')}
       >
         <div class="flex flex-col items-center gap-3 px-6 py-5 mx-6 rounded-2xl bg-white dark:bg-gray-800 shadow-2xl border border-gray-200 dark:border-gray-700 text-center">
           <div id="chatbot-proof-title" class="text-[15px] font-semibold text-gray-900 dark:text-gray-50">One quick check</div>
