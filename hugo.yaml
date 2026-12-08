@@ -117,6 +117,10 @@ params:
     name: agentregistry
   # Google Tag Manager (same pattern as ambientmesh.io: layouts/partials/custom/head-end.html + baseof noscript)
   gtmContainerID: "GTM-M9B72GP2"
+  # Cloudflare Turnstile site key for the docs assistant widget
+  # (assets/js/chatbot/browser-proof.js). The site key is public. Empty switches
+  # the browser proof off: the widget then loads nothing from Cloudflare.
+  chatbotTurnstileSiteKey: "0x4AAAAAAGlyendCWtaybdpY"
   
   # Search
   search:

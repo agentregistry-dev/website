@@ -34,8 +34,11 @@
 <link rel="stylesheet" href="{{ $cbcss.RelPermalink }}">
 
 <!-- Chat Bot Widget mount node. The Preact app renders the trigger button and
-     dialog into this element. data-favicon supplies the assistant avatar. -->
-<div id="chatbot-widget" data-favicon="{{ "favicon.svg" | relURL }}"></div>
+     dialog into this element. data-favicon supplies the assistant avatar.
+     data-turnstile-sitekey is the Cloudflare Turnstile site key
+     (params.chatbotTurnstileSiteKey); empty switches the browser proof off
+     (assets/js/chatbot/browser-proof.js). -->
+<div id="chatbot-widget" data-favicon="{{ "favicon.svg" | relURL }}" data-turnstile-sitekey="{{ site.Params.chatbotTurnstileSiteKey }}"></div>
 
 <!-- Token colors for highlighted code blocks in streamed answers. Only YAML is
      highlighted (see assets/js/chatbot/markdown.js for the measurement behind

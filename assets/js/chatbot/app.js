@@ -13,6 +13,7 @@
 
 import { html, Component } from '../vendor/preact-htm.module.js';
 import { ChatStreamer, ErrorType } from './stream.js';
+import { proofFetch } from './browser-proof.js';
 import { ThinkingAnimator, MarkdownRenderer } from './ui.js';
 import { parseMarkdown } from './markdown.js';
 
@@ -1158,7 +1159,7 @@ export class App extends Component {
 
     // Send vote to backend (fire-and-forget)
     try {
-      await fetch(`${this.props.agentEndpoint}/feedback`, {
+      await proofFetch(`${this.props.agentEndpoint}/feedback`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1197,7 +1198,7 @@ export class App extends Component {
     if (!comment) return;
 
     try {
-      await fetch(`${this.props.agentEndpoint}/feedback/comment`, {
+      await proofFetch(`${this.props.agentEndpoint}/feedback/comment`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1816,6 +1817,7 @@ export class App extends Component {
             onKeyDown=${(e) => { if (e.key === 'Escape') { e.stopPropagation(); this.closeFeedbackModal(); } }}
             class="w-full box-border px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-sm text-gray-900 dark:text-gray-50 resize-none outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-colors font-inherit"
             rows="3"
+            maxlength="5000"
             placeholder="Tell us what went wrong (optional)..."
           ></textarea>
           <div class="mt-3 rounded-lg border border-violet-200 dark:border-violet-500/30 bg-violet-50 dark:bg-violet-500/10 px-3 py-2 text-[12px] leading-relaxed text-violet-800 dark:text-violet-200">
