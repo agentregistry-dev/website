@@ -13,6 +13,7 @@
 
 import { html, Component } from '../vendor/preact-htm.module.js';
 import { ChatStreamer, ErrorType } from './stream.js';
+import { proofFetch } from './browser-proof.js';
 import { ThinkingAnimator, MarkdownRenderer } from './ui.js';
 import { parseMarkdown } from './markdown.js';
 
@@ -1158,7 +1159,7 @@ export class App extends Component {
 
     // Send vote to backend (fire-and-forget)
     try {
-      await fetch(`${this.props.agentEndpoint}/feedback`, {
+      await proofFetch(`${this.props.agentEndpoint}/feedback`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1197,7 +1198,7 @@ export class App extends Component {
     if (!comment) return;
 
     try {
-      await fetch(`${this.props.agentEndpoint}/feedback/comment`, {
+      await proofFetch(`${this.props.agentEndpoint}/feedback/comment`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

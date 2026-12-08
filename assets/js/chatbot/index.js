@@ -13,6 +13,7 @@
 
 import { html, render } from '../vendor/preact-htm.module.js';
 import { App } from './app.js';
+import { configureBrowserProof } from './browser-proof.js';
 
 const AGENT_ENDPOINT = 'https://assistant.docs.solo.io';
 
@@ -82,6 +83,13 @@ function mount() {
   if (!mountEl) return;
 
   const favicon = mountEl.dataset.favicon || '';
+
+  // Cloudflare Turnstile site key from the site config (params
+  // chatbotTurnstileSiteKey). Empty: no browser proof, requests go as before.
+  configureBrowserProof({
+    endpoint: AGENT_ENDPOINT,
+    siteKey: mountEl.dataset.turnstileSitekey || '',
+  });
   const pageIndex = loadPageIndex();
 
   render(
