@@ -45,6 +45,8 @@ export class App extends Component {
     this.state = {
       // ── Visible state ────────────────────────────────────────
       isOpen: false,
+      // Cloudflare asks the visitor to click the checkbox (browser-proof.js).
+      proofInteractive: false,
       isExpanded: false,
       isProcessing: false,
       userInput: '',
@@ -103,6 +105,12 @@ export class App extends Component {
   // ─── Lifecycle ─────────────────────────────────────────────
 
   componentDidMount() {
+    // Browser proof: show the overlay only while Cloudflare asks the visitor
+    // to click. Most visitors never see it (browser-proof.js).
+    this.onProofEvent = (e) => {
+      this.setState({ proofInteractive: !!(e.detail && e.detail.state === 'interactive') });
+    };
+    window.addEventListener('docs-assistant-proof', this.onProofEvent);
     // Clear persisted state on hard refresh (F5 / Ctrl+R / refresh button)
     const navEntry = performance.getEntriesByType('navigation')[0];
     if (navEntry && navEntry.type === 'reload') {
@@ -139,6 +147,7 @@ export class App extends Component {
   }
 
   componentWillUnmount() {
+    window.removeEventListener('docs-assistant-proof', this.onProofEvent);
     window.removeEventListener('keydown', this.onWindowKeydown);
     window.removeEventListener('beforeunload', this.onBeforeUnload);
     document.removeEventListener('click', this.onDocumentClick);
@@ -1321,6 +1330,7 @@ export class App extends Component {
         ${this.renderMessages()}
         ${this.renderInput()}
         ${this.renderFeedbackModal()}
+        ${this.renderProofOverlay()}
       </div>
     `;
   }
@@ -1777,6 +1787,31 @@ export class App extends Component {
             `)}
           </div>
         `}
+      </div>
+    `;
+  }
+
+  /*
+    Browser proof. The element with data-proof-slot is always in the dialog, so
+    Turnstile can render into it before Cloudflare decides whether the visitor
+    must click. The overlay shows only while s.proofInteractive is true; the
+    question waits for the check (browser-proof.js).
+  */
+  renderProofOverlay() {
+    const s = this.state;
+    return html`
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-hidden=${s.proofInteractive ? 'false' : 'true'}
+        aria-labelledby="chatbot-proof-title"
+        class=${'absolute inset-0 z-30 flex items-center justify-center bg-black/50 transition-opacity duration-150 ' + (s.proofInteractive ? 'opacity-100' : 'opacity-0 pointer-events-none')}
+      >
+        <div class="flex flex-col items-center gap-3 px-6 py-5 mx-6 rounded-2xl bg-white dark:bg-gray-800 shadow-2xl border border-gray-200 dark:border-gray-700 text-center">
+          <div id="chatbot-proof-title" class="text-[15px] font-semibold text-gray-900 dark:text-gray-50">One quick check</div>
+          <p class="m-0 text-[13px] text-gray-600 dark:text-gray-300 max-w-[300px]">Confirm that you are human, and the assistant answers your question.</p>
+          <div data-proof-slot></div>
+        </div>
       </div>
     `;
   }
