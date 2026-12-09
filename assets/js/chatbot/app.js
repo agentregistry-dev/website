@@ -13,7 +13,7 @@
 
 import { html, Component } from '../vendor/preact-htm.module.js';
 import { ChatStreamer, ErrorType } from './stream.js';
-import { proofFetch } from './browser-proof.js';
+import { prepareBrowserProof, proofFetch } from './browser-proof.js';
 import { ThinkingAnimator, MarkdownRenderer } from './ui.js';
 import { parseMarkdown } from './markdown.js';
 
@@ -47,6 +47,8 @@ export class App extends Component {
       isOpen: false,
       // Cloudflare asks the visitor to click the checkbox (browser-proof.js).
       proofInteractive: false,
+      // A question waits for the browser check (browser-proof.js).
+      proofChecking: false,
       isExpanded: false,
       isProcessing: false,
       userInput: '',
@@ -106,9 +108,14 @@ export class App extends Component {
 
   componentDidMount() {
     // Browser proof: show the overlay only while Cloudflare asks the visitor
-    // to click. Most visitors never see it (browser-proof.js).
+    // to click. Most visitors never see it. Say "Checking your browser" while
+    // a question waits for the check (browser-proof.js).
     this.onProofEvent = (e) => {
-      this.setState({ proofInteractive: !!(e.detail && e.detail.state === 'interactive') });
+      const state = e.detail && e.detail.state;
+      if (state === 'interactive') this.setState({ proofInteractive: true });
+      else if (state === 'done') this.setState({ proofInteractive: false });
+      else if (state === 'checking') this.setState({ proofChecking: true });
+      else if (state === 'checked') this.setState({ proofChecking: false });
     };
     window.addEventListener('docs-assistant-proof', this.onProofEvent);
     // Clear persisted state on hard refresh (F5 / Ctrl+R / refresh button)
@@ -155,6 +162,10 @@ export class App extends Component {
 
   componentDidUpdate(prevProps, prevState) {
     this.syncProofOverlay(prevState);
+    // The chat has opened (or was open on the previous page): start the
+    // browser check while the visitor types, so the first question has a
+    // pass (browser-proof.js).
+    if (this.state.isOpen && !prevState.isOpen) prepareBrowserProof();
   }
 
   onWindowKeydown = (e) => {
@@ -1480,6 +1491,7 @@ export class App extends Component {
                 <span class="dot">•</span>
                 <span class="dot">•</span>
               </div>
+              ${this.state.proofChecking && html`<span class="text-xs text-gray-500 dark:text-gray-400" style="margin-left: 0.5rem">Checking your browser…</span>`}
             </div>
           `}
 
@@ -1848,7 +1860,7 @@ export class App extends Component {
       >
         <div class="flex flex-col items-center gap-3 px-6 py-5 mx-6 rounded-2xl bg-white dark:bg-gray-800 shadow-2xl border border-gray-200 dark:border-gray-700 text-center">
           <div id="chatbot-proof-title" class="text-[15px] font-semibold text-gray-900 dark:text-gray-50">One quick check</div>
-          <p class="m-0 text-[13px] text-gray-600 dark:text-gray-300 max-w-[300px]">Confirm that you are human, and the assistant answers your question.</p>
+          <p class="m-0 text-[13px] text-gray-600 dark:text-gray-300 max-w-[300px]">Confirm that you are human to chat with the assistant.</p>
           <div data-proof-slot></div>
         </div>
       </div>
