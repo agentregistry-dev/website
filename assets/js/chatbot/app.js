@@ -13,7 +13,7 @@
 
 import { html, Component } from '../vendor/preact-htm.module.js';
 import { ChatStreamer, ErrorType } from './stream.js';
-import { prepareBrowserProof, proofFetch } from './browser-proof.js';
+import { prepareBrowserProof, proofFetch, retryBrowserProof } from './browser-proof.js';
 import { ThinkingAnimator, MarkdownRenderer } from './ui.js';
 import { parseMarkdown } from './markdown.js';
 
@@ -49,6 +49,10 @@ export class App extends Component {
       proofInteractive: false,
       // A question waits for the browser check (browser-proof.js).
       proofChecking: false,
+      // The browser check failed: what the visitor can do (browser-proof.js).
+      proofFailed: '',
+      // The visitor selected "Try again", and that check is not done.
+      proofRetrying: false,
       isExpanded: false,
       isProcessing: false,
       userInput: '',
@@ -116,6 +120,8 @@ export class App extends Component {
       else if (state === 'done') this.setState({ proofInteractive: false });
       else if (state === 'checking') this.setState({ proofChecking: true });
       else if (state === 'checked') this.setState({ proofChecking: false });
+      else if (state === 'failed') this.setState({ proofFailed: e.detail.message || '', proofRetrying: false });
+      else if (state === 'passed') this.setState({ proofFailed: '', proofRetrying: false });
     };
     window.addEventListener('docs-assistant-proof', this.onProofEvent);
     // Clear persisted state on hard refresh (F5 / Ctrl+R / refresh button)
@@ -1589,6 +1595,21 @@ export class App extends Component {
     return html`
       <div class="chatbot-input-container px-4 py-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 shrink-0">
 
+        ${s.proofFailed && html`
+          <div
+            role="alert"
+            class="flex items-start justify-between gap-2 mb-2 px-3 py-2 bg-amber-50 dark:bg-amber-600/10 border border-amber-200 dark:border-amber-600/30 rounded-lg text-[12px] text-amber-700 dark:text-amber-400"
+          >
+            <span>${s.proofRetrying ? 'Checking your browser…' : s.proofFailed}</span>
+            <button
+              type="button"
+              onClick=${() => this.retryProof()}
+              disabled=${s.proofRetrying}
+              class="shrink-0 text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 font-medium bg-transparent border-none cursor-pointer p-0 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            >Try again</button>
+          </div>
+        `}
+
         ${s.showNewConvBanner && html`
           <div class="flex items-center justify-between gap-2 mb-2 px-3 py-2 bg-gray-100 dark:bg-gray-700/60 rounded-lg text-[11px] text-gray-500 dark:text-gray-400">
             <span>Switching topics? Starting a new conversation improves accuracy.</span>
@@ -1813,6 +1834,12 @@ export class App extends Component {
     the check ends, the focus goes back to where it was before the check, or
     else to the question box.
   */
+  /** "Try again" on the notice that the browser check failed. */
+  retryProof() {
+    this.setState({ proofRetrying: true });
+    retryBrowserProof();
+  }
+
   syncProofOverlay(prevState) {
     const s = this.state;
     const overlay = this.proofOverlayEl;
