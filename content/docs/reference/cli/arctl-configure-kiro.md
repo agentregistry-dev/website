@@ -11,7 +11,7 @@ Write the MCP server entry that Kiro agentic IDE reads, so it can reach this reg
 The entry is merged into the client's existing configuration file rather than
 replacing it, and the file is created if it does not exist yet.
 
-The endpoint defaults to http://localhost:21212/mcp. Override the port with `--port`,
+The endpoint defaults to http://localhost:31313/mcp. Override the port with `--port`,
 or the whole URL with `--url`. Clients that support OAuth authenticate
 interactively; for static or direct access, pass `--token-env` with the name of
 the environment variable holding the MCP bearer token. Only that name is written
@@ -26,15 +26,16 @@ arctl configure kiro [flags]
 ## Command-specific flags
 
 ```sh
-    --port string        Port for the MCP server (default "21212")
+    --port string        Port for the MCP server (default "31313")
     --token-env string   Name of the environment variable holding the MCP bearer token for static/direct access (e.g. ARCTL_MCP_TOKEN); written into the config as a reference the client expands at connect time. Clients that support OAuth can authenticate interactively instead, without this flag
-    --url string         Custom MCP server URL (default: http://localhost:21212/mcp)
+    --url string         Custom MCP server URL (default: http://localhost:31313/mcp)
 ```
 
 ## Global flags
 
 ```sh
 -h, --help                    Display help information for the command.
+-n, --namespace string        Registry namespace to operate in (defaults to value of ARCTL_NAMESPACE env var, else "default")
     --registry-token string   Registry bearer token (defaults to value of ARCTL_API_TOKEN env var)
     --registry-url string     Registry URL (overrides ARCTL_API_BASE_URL env var; defaults to http://localhost:12121)
 ```
